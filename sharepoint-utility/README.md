@@ -21,10 +21,13 @@ Demonstrates a minimal SharePoint file pipeline: upload local files to a SharePo
 
 ## How to run
 
-```bash
-cd sharepoint-utility
+These steps use Meltano Open, the `meltano` CLI on your own machine. You do not need a Meltano Cloud account.
 
-# Install the SharePoint utility
+```bash
+git clone https://github.com/meltano/meltano-examples.git
+cd meltano-examples/sharepoint-utility
+
+# Install the SharePoint utility from GitHub
 meltano install
 
 # Preview the upload — no credentials needed, nothing is sent to SharePoint
@@ -39,6 +42,9 @@ cp .env.example .env
 
 # Run the pipeline: upload → list → download
 meltano run sharepoint-round-trip
+
+# Compare the downloaded files with the originals — no output means they match
+diff -r data/reports output
 ```
 
 You can also run each step on its own:
