@@ -4,8 +4,9 @@ Demonstrates a minimal SharePoint file pipeline: upload local files to a SharePo
 
 ## What it demonstrates
 
-- Installing a utility plugin from a Git repository, pinned to a release (`v0.1.0`)
-- Defining custom commands (`upload`, `list` and `download`) on a utility plugin
+- Installing a utility plugin from a lock file, pinned to a release (`v0.1.0`)
+- Running the plugin's `upload`, `list` and `download` commands
+- Using plugin inheritance to upload from one folder and download to another
 - Chaining those commands into a pipeline with a job and `meltano run`
 - Keeping credentials in `.env`, out of `meltano.yml`
 
@@ -27,7 +28,7 @@ cd sharepoint-utility
 meltano install
 
 # Preview the upload — no credentials needed, nothing is sent to SharePoint
-meltano invoke sharepoint:upload --dry-run
+meltano invoke sharepoint-outbound:upload --dry-run
 ```
 
 To run the full pipeline, add your own credentials:
@@ -43,9 +44,9 @@ meltano run sharepoint-round-trip
 You can also run each step on its own:
 
 ```bash
-meltano invoke sharepoint:upload
+meltano invoke sharepoint-outbound:upload
 meltano invoke sharepoint:list
-meltano invoke sharepoint:download
+meltano invoke sharepoint-inbound:download
 ```
 
 > Note: the upload replaces files with the same name in the `meltano-examples/sharepoint-utility` folder of your document library. The folder is created if it does not exist.
@@ -71,45 +72,48 @@ file	65	2026-12-16T10:00:00Z	meltano-examples/sharepoint-utility/summary.json
 
 ```
 sharepoint-utility/
-  meltano.yml          # Meltano project: utility, commands, and job
+  meltano.yml          # Meltano project: utility and job
   .env.example         # Template for your credentials
   CONTRIBUTING.md      # How to change and test this example
   data/
     reports/           # Sample files to upload
       sales.csv
       summary.json
+  plugins/
+    utilities/         # Lock file: the utility's settings and commands
   output/              # Created at runtime; gitignored
 ```
 
 ## Key config notes
 
-### sharepoint — custom commands
+### sharepoint — the lock file
 
 ```yaml
 utilities:
 - name: sharepoint
-  namespace: sharepoint
-  pip_url: git+https://github.com/MeltanoLabs/utility-sharepoint.git@v0.1.0
-  executable: sharepoint
-  commands:
-    upload:
-      args: upload --local-path data/reports    # Local folder to upload from
-    list:
-      args: list
-    download:
-      args: download --local-path output        # Local folder to download to
+  variant: meltanolabs
+  config:
+    remote_path: meltano-examples/sharepoint-utility  # Folder in the document library
 ```
 
-Like the [hello-world](../hello-world/) example, the plugin is defined entirely in `meltano.yml`. Here `pip_url` also installs a package, which provides the `sharepoint` executable. Each entry in `commands` can be run as `sharepoint:<command>`.
+The plugin's settings, commands and pinned version come from `plugins/utilities/sharepoint--meltanolabs.lock`, so `meltano.yml` only holds what is specific to this project. To use the utility in your own project, copy the lock file as well, or see [how it is generated](./CONTRIBUTING.md#updating-the-lock-file).
 
-### remote_path — the SharePoint folder
+`remote_path` is relative to the root of the document library, so leave out the library name.
+
+### sharepoint-outbound and sharepoint-inbound — one folder each
 
 ```yaml
-config:
-  remote_path: meltano-examples/sharepoint-utility
+- name: sharepoint-outbound
+  inherit_from: sharepoint
+  config:
+    local_path: data/reports  # Upload from here
+- name: sharepoint-inbound
+  inherit_from: sharepoint
+  config:
+    local_path: output        # Download to here
 ```
 
-All three commands use this folder, so `list` and `download` see what `upload` sent. The path is relative to the root of the document library, so leave out the library name.
+Both [inherit](https://docs.meltano.com/concepts/plugins#plugin-inheritance) the credentials and `remote_path` from `sharepoint`, so `list` and `download` see what `upload` sent. Only `local_path` differs.
 
 ### Credentials
 
@@ -123,7 +127,7 @@ See the utility's [full list of settings](https://github.com/MeltanoLabs/utility
 jobs:
 - name: sharepoint-round-trip
   tasks:
-  - sharepoint:upload sharepoint:list sharepoint:download
+  - sharepoint-outbound:upload sharepoint:list sharepoint-inbound:download
 ```
 
-`meltano run sharepoint-round-trip` is shorthand for `meltano run sharepoint:upload sharepoint:list sharepoint:download`. The steps run in order, and the job stops if one fails.
+`meltano run sharepoint-round-trip` is shorthand for `meltano run sharepoint-outbound:upload sharepoint:list sharepoint-inbound:download`. The steps run in order, and the job stops if one fails.
