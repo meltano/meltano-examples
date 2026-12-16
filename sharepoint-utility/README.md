@@ -57,6 +57,21 @@ meltano invoke sharepoint-inbound:download
 
 > Note: the upload replaces files with the same name in the `meltano-examples/sharepoint-utility` folder of your document library. The folder is created if it does not exist.
 
+### Run it in Meltano Cloud
+
+You need a Meltano Cloud account and the same SharePoint credentials as above.
+
+1. Create a **New Workspace** and give it a name.
+2. Expand **Advanced** and fill in:
+   - **URL:** `https://github.com/meltano/meltano-examples`
+   - **Repository Directory:** `sharepoint-utility`
+3. Create the workspace and wait for it to finish deploying.
+4. Open **Workflows**. `sharepoint-round-trip` is already there, created from the job in `meltano.yml`.
+5. Edit the workflow. Under **Components**, enter your Tenant ID, Client ID, Client Secret and Site URL. If `sharepoint` asks for a Local Path, enter `output`; listing does not use it.
+6. Select **Save and Run**, then open the run's logs. They should show 2 files uploaded, both files listed, and 2 files downloaded.
+
+Enter credentials in Meltano Cloud only, never in the repository. Downloaded files are removed when the run ends, so check the result in the logs and in SharePoint.
+
 ## Expected output
 
 Log prefixes are left out below. The dry run prints:
