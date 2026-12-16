@@ -1,0 +1,54 @@
+default_environment: dev
+send_anonymous_usage_stats: false
+project_id: 186f5f6a-97f7-4309-b587-258f07388081
+environments:
+- name: dev
+plugins:
+  utilities:
+  - name: sharepoint
+    namespace: sharepoint
+    # Pinned to a release so the example keeps working as the utility changes.
+    pip_url: git+https://github.com/MeltanoLabs/utility-sharepoint.git@v0.1.0
+    executable: sharepoint
+    # Each command is run as `sharepoint:<command>`. Upload and download share
+    # `remote_path`, and each sets its own local folder in `args`.
+    commands:
+      upload:
+        args: upload --local-path data/reports
+        description: Upload the files in data/reports to the SharePoint folder
+      list:
+        args: list
+        description: List the files in the SharePoint folder
+      download:
+        args: download --local-path output
+        description: Download the files in the SharePoint folder to output
+    settings:
+    # Set these four in .env (see .env.example).
+    - name: tenant_id
+      label: Tenant ID
+      description: Directory (tenant) ID of your Microsoft Entra ID tenant
+    - name: client_id
+      label: Client ID
+      description: Application (client) ID of the app registration
+    - name: client_secret
+      label: Client Secret
+      description: Client secret value of the app registration
+      kind: password
+      sensitive: true
+    - name: site_url
+      label: Site URL
+      description: SharePoint site, e.g. https://<tenant>.sharepoint.com/sites/<site>
+    - name: drive_name
+      label: Document Library
+      description: Name of the document library on the site
+      value: Documents
+    - name: remote_path
+      label: Remote Path
+      description: Folder in the document library, relative to its root
+    config:
+      # Created on the first upload if it does not exist.
+      remote_path: meltano-examples/sharepoint-utility
+jobs:
+- name: sharepoint-round-trip
+  tasks:
+  - sharepoint:upload sharepoint:list sharepoint:download
