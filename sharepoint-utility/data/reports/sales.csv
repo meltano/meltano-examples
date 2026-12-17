@@ -1,0 +1,5 @@
+order_id,region,product,quantity,amount
+1001,EMEA,Notebook,12,54.00
+1002,APAC,Desk lamp,3,89.97
+1003,AMER,Notebook,40,180.00
+1004,EMEA,Office chair,2,310.50

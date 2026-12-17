@@ -1,0 +1,27 @@
+version: 1
+default_environment: dev
+send_anonymous_usage_stats: false
+project_id: 186f5f6a-97f7-4309-b587-258f07388081
+environments:
+- name: dev
+plugins:
+  utilities:
+  # The settings, commands and pinned version come from the lock file in plugins/utilities.
+  - name: sharepoint
+    variant: meltanolabs
+    config:
+      # Created on the first upload if it does not exist.
+      remote_path: meltano-examples/sharepoint-utility
+  # These inherit the credentials and remote_path, and each sets its own local folder.
+  - name: sharepoint-outbound
+    inherit_from: sharepoint
+    config:
+      local_path: data/reports
+  - name: sharepoint-inbound
+    inherit_from: sharepoint
+    config:
+      local_path: output
+jobs:
+- name: sharepoint-round-trip
+  tasks:
+  - sharepoint-outbound:upload sharepoint:list sharepoint-inbound:download

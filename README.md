@@ -10,6 +10,7 @@ Each example is a self-contained Meltano project you can clone and run locally.
 |---------|----------|----------------------|
 | [hello-world](./hello-world/) | Utilities | Inline custom plugin with no hub lookup or pip install |
 | [csv-to-jsonl](./csv-to-jsonl/) | ELT Pipelines | Extract from CSV, load to JSONL, display output with an inline utility plugin |
+| [sharepoint-utility](./sharepoint-utility/) | Utilities | Upload, list and download SharePoint files with a utility plugin and a job |
 
 ## Getting started
 

@@ -1,0 +1,4 @@
+.meltano/
+*.db
+output/
+.env
